@@ -5,8 +5,8 @@ services:
     environment:
       MARIADB_DATABASE: submanager
       MARIADB_USER: submanager
-      MARIADB_PASSWORD: ${DB_PASSWORD:?Executa sh dev-init.sh}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Executa sh dev-init.sh}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Executa sh dev.sh up -d --wait --build}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Executa sh dev.sh up -d --wait --build}
     volumes:
       - data:/var/lib/mysql
     networks: [storage]
