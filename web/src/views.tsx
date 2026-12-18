@@ -113,7 +113,7 @@ export function Detail({s}: {s: Subscription}) {
     <a className="back" href="/subscripcions"><ArrowLeft size={17}/> Subscripcions</a>
     <section className="panel detail">
       <div className="identity"><Initials name={s.service}/><h1>{s.service}</h1><span className="badge">Activa</span></div>
-      <div className="price">{euro(s.cents)} <small>{s.month ? 'cada any' : 'cada mes'}</small></div>
+      <div className="price">{euro(s.cents)} <small>{s.month ? 'a l’any' : 'al mes'}</small></div>
       <dl>
         <div><dt>Pròxim cobrament</dt><dd>{s.next ? calendar(s.next) : 'Cap càrrec previst'}</dd></div>
         <div><dt>Cost anual equivalent</dt><dd>{euro(s.annual)}</dd></div>
