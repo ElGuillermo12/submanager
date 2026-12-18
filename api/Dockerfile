@@ -7,3 +7,4 @@ COPY *.py alembic.ini ./
 COPY migrations migrations
 USER 10001
 CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn main:app --no-proxy-headers --no-access-log --host 0.0.0.0"]
+COPY tests tests
