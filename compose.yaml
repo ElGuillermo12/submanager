@@ -1,0 +1,50 @@
+name: submanager
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: submanager
+      MARIADB_USER: submanager
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Executa sh dev.sh up -d --wait --build}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Executa sh dev.sh up -d --wait --build}
+    volumes:
+      - data:/var/lib/mysql
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./api
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_ENV: dev
+      DEV_DATE: ${DEV_DATE:-}
+      ORIGIN: http://127.0.0.1:${WEB_PORT:-8081}
+    networks: [storage, default]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build: ./web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8081}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+networks:
+  storage:
+    internal: true
+volumes:
+  data:
