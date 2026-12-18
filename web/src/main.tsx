@@ -19,11 +19,7 @@ const route = routes.find(r => r.url === (detailId ? '/subscripcions' : path))
 
 function Brand() {
   return <a className="brand" href="/">
-    <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="11" fill="currentColor"/>
-      <path d="M10 22a9 9 0 0 1 14-11l2 2m0-6v6h-6" fill="none" stroke="white" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M26 14a9 9 0 0 1-14 11l-2-2m0 6v-6h6" fill="none" stroke="#cfc8ff" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>SubManager
+    <img width="35" height="35" src="/submanager.svg" alt=""/>SubManager
   </a>
 }
 

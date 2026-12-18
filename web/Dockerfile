@@ -3,6 +3,7 @@ WORKDIR /web
 COPY package*.json ./
 RUN npm ci
 COPY index.html tsconfig.json ./
+COPY public public
 COPY src src
 RUN npm run build
 FROM nginx:1.28-alpine

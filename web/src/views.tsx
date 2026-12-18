@@ -8,7 +8,12 @@ function Initials({name}: {name: string}) {
 }
 
 function Due({sub, today}: {sub: Subscription; today: string}) {
-  return sub.next ? <>{calendar(sub.next)} {sub.next === today && <span className="today">Avui</span>}</> : <>Cap càrrec previst</>
+  return sub.next ? <>{calendar(sub.next)} {sub.next === today && <span className="badge">Avui</span>}</> : <>Cap càrrec previst</>
+}
+
+function Status({cancelled, today}: {cancelled: string | null; today: string}) {
+  if (cancelled && cancelled <= today) return <span className="badge cancelled">Cancel·lada</span>
+  return <><span className="badge">Activa</span>{cancelled && <div>Baixa el {calendar(cancelled)}</div>}</>
 }
 
 export function List({data, detailed = false}: {data: Dashboard; detailed?: boolean}) {
@@ -37,7 +42,7 @@ export function List({data, detailed = false}: {data: Dashboard; detailed?: bool
           <td className="cadence" data-field="Periodicitat"><span className={s.month ? 'annual' : 'monthly'}>{period(s)}</span></td>
           {detailed && <>
             <td data-field="Dia habitual">{rule(s)}</td>
-            <td data-field="Estat">{s.cancelled ? 'Baixa el ' + calendar(s.cancelled) : 'Activa'}</td>
+            <td data-field="Estat"><Status cancelled={s.cancelled} today={data.today}/></td>
           </>}
           <td className="chevron"><ChevronRight size={16}/></td>
         </tr>)}</tbody>
@@ -45,14 +50,24 @@ export function List({data, detailed = false}: {data: Dashboard; detailed?: bool
   </section>
 }
 
+// Les fronteres de la previsió són dates ISO exclusives, independents del fus del navegador.
+const previousDay = (iso: string) => new Date(Date.parse(iso) - 86400000).toISOString().slice(0, 10)
+
+function remainingPeriod({today, months}: Dashboard) {
+  const end = previousDay(months[1].start)
+  const last = calendar(end, {day: 'numeric', month: 'long'})
+  return today === end ? 'Avui, ' + last : `Del ${Number(today.slice(-2))} al ${last}`
+}
+
 export function Stats({data}: {data: Dashboard}) {
   return <div className="stats">
     {[
-      {title: 'Càrrecs que queden aquest mes', value: euro(data.remaining), Icon: CalendarClock},
+      {title: 'Càrrecs que queden aquest mes', value: euro(data.remaining), Icon: CalendarClock, note: remainingPeriod(data)},
       {title: 'Cost anual equivalent', value: euro(data.annual), Icon: CalendarRange},
       {title: 'Subscripcions actives', value: data.count, Icon: Layers3}
-    ].map(({title, value, Icon}) => <section key={title} className="panel stat">
+    ].map(({title, value, Icon, note}) => <section key={title} className="panel stat">
       <span className="tile"><Icon size={21}/></span><h2>{title}</h2><strong>{value}</strong>
+      {note && <p>{note}</p>}
     </section>)}
   </div>
 }
@@ -66,7 +81,7 @@ export function Forecast({data, full = false}: {data: Dashboard; full?: boolean}
   const max = Math.max(100, ...data.months.map(total))
   const step = Math.pow(10, Math.floor(Math.log10(max)) - 1) * 2
   const ceiling = Math.ceil(max / step) * step
-  const end = new Date(Date.parse(data.until) - 86400000).toISOString()
+  const end = previousDay(data.until)
   return <section className="panel chart">
     <div className="between">
       <h2>Previsió de càrrecs</h2>
@@ -97,7 +112,7 @@ export function Detail({s}: {s: Subscription}) {
   return <>
     <a className="back" href="/subscripcions"><ArrowLeft size={17}/> Subscripcions</a>
     <section className="panel detail">
-      <div className="identity"><Initials name={s.service}/><h1>{s.service}</h1><span className="today">Activa</span></div>
+      <div className="identity"><Initials name={s.service}/><h1>{s.service}</h1><span className="badge">Activa</span></div>
       <div className="price">{euro(s.cents)} <small>{s.month ? 'cada any' : 'cada mes'}</small></div>
       <dl>
         <div><dt>Pròxim cobrament</dt><dd>{s.next ? calendar(s.next) : 'Cap càrrec previst'}</dd></div>

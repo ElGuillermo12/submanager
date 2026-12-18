@@ -14,7 +14,7 @@ async function signIn(page, username) {
   await page.getByLabel('Nom d’usuari').fill(username)
   await page.getByLabel('Contrasenya', {exact: true}).fill(passwords[username])
   await page.getByLabel('Contrasenya', {exact: true}).press('Enter')
-  await expect(page.getByRole('heading', {name:'Inici'})).toBeVisible()
+  await expect(page.getByRole('heading', {name:'Inici', exact:true})).toBeVisible()
 }
 
 async function login(request, user) {
@@ -61,6 +61,7 @@ test('Titular · alta des de les dues pantalles i cas de gener', async ({page}) 
   await capture(page, 'fitxa')
   await page.getByRole('navigation').getByText('Inici').click()
   await expect(page.locator('.stat strong')).toHaveText(['70,00 €','180,00 €','2'])
+  await expect(page.locator('.stat p')).toHaveText('Del 20 al 31 de gener')
   await expect(page.locator('.breakdown b').last()).toHaveText('70,00 €')
   await capture(page,'gener')
   await page.locator('.plot button').first().focus()
@@ -74,12 +75,24 @@ test('Titular · alta des de les dues pantalles i cas de gener', async ({page}) 
 test('Escriptori i mòbil · llista, inici i validació recuperable', async ({page}) => {
   await page.goto('/')
   await expect(page.getByLabel('Nom d’usuari')).toBeVisible()
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href')
+  const favicon = await page.request.get(icon)
+  expect(favicon.headers()['content-type']).toContain('image/svg+xml')
+  await expect(page.locator('.brand img')).toHaveAttribute('src', icon)
   await capture(page,'login')
+  for (const width of [360,390]) {
+    await page.setViewportSize({width,height:844})
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    if (width === 390) await capture(page,'login-mobil')
+  }
+  await page.setViewportSize({width:1440,height:980})
   await signIn(page,'mar')
+  await expect(page.locator('header .brand img')).toHaveAttribute('src', icon)
   await expect(page.locator('tbody tr')).toHaveCount(9)
   await capture(page,'inici')
   await page.goto('/subscripcions')
   await expect(page.getByText('Spotify')).toBeVisible()
+  await expect(page.locator('[data-field="Estat"] .badge', {hasText:'Activa'})).toHaveCount(9)
   await capture(page,'subscripcions')
   for (const width of [360,390]) {
     await page.setViewportSize({width,height:844})
@@ -87,7 +100,9 @@ test('Escriptori i mòbil · llista, inici i validació recuperable', async ({pa
       await page.goto(path)
       await expect(page.getByText('Spotify')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      if (width === 390 && path === '/') await capture(page,'mobil')
+      if (path === '/') await expect(page.locator('.stat p')).toHaveText('Del 20 al 31 de gener')
+      else await expect(page.locator('[data-field="Estat"] .badge').first()).toBeVisible()
+      if (width === 390) await capture(page,path === '/' ? 'mobil' : 'subscripcions-mobil')
     }
   }
   await page.getByRole('button',{name:'Afegeix una subscripció'}).click()
@@ -100,6 +115,27 @@ test('Escriptori i mòbil · llista, inici i validació recuperable', async ({pa
   await page.getByRole('button',{name:'Desa la subscripció'}).click()
   await expect(page.getByRole('link',{name:/Un nom llarg/})).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('Estat · una baixa futura continua activa fins al dia efectiu', async ({page}) => {
+  // Simula la resposta de la segona fita sense activar el flux de baixa.
+  await signIn(page, 'mar')
+  const data = await (await page.request.get('/api/dashboard')).json()
+  data.items[0].cancelled = data.today
+  data.items[0].next = null
+  data.items[1].cancelled = '2027-01-31'
+  data.items[1].next = data.today
+  await page.route('**/api/dashboard', route => route.fulfill({json:data}))
+  await page.goto('/subscripcions')
+  const badges = page.locator('[data-field="Estat"] .badge')
+  await expect(badges.first()).toHaveText('Cancel·lada')
+  await expect(badges.first()).toHaveCSS('background-color', 'rgb(255, 229, 229)')
+  await expect(badges.first()).toHaveCSS('color', 'rgb(153, 37, 50)')
+  await expect(badges.nth(1)).toHaveText('Activa')
+  const today = page.locator('tbody tr').nth(1).getByText('Avui', {exact:true})
+  for (const prop of ['background-color','color','padding','border-radius']) {
+    await expect(badges.nth(1)).toHaveCSS(prop, await today.evaluate((el,p) => getComputedStyle(el)[p], prop))
+  }
 })
 
 test('API · aïllament, categoria aliena, origen, CSRF, revocació', async ({request, playwright}) => {

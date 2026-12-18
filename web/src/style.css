@@ -30,7 +30,6 @@ p,dt {color:var(--muted)}
 header {background:white;border-bottom:1px solid var(--line)}
 header .wrap {height:76px;gap:6%}
 .brand {font-size:22px;font-weight:800;letter-spacing:-.05em;color:#202239;gap:10px}
-.brand svg {color:var(--primary)}
 nav {align-self:stretch;gap:30px}
 nav a {color:var(--muted);height:100%;border-bottom:3px solid transparent;padding:3px 4px 0}
 nav [aria-current] {border-color:var(--primary);color:var(--primary)}
@@ -47,12 +46,14 @@ main.wrap {padding:36px 0 56px}
 .heading p:first-letter,.breakdown b:first-letter {text-transform:uppercase}
 .panel,dialog,.loginBox {border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 3px 6px #28234904,0 1px 2px #28234903}
 .stats,.columns {display:grid;gap:20px;align-items:start}
-.stats {grid-template-columns:repeat(3,1fr);margin-bottom:24px;align-items:stretch}
-.stat {padding:24px;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.stats {grid-template-columns:repeat(3,1fr);margin-bottom:24px;align-items:stretch;row-gap:0}
+.stat {padding:24px;position:relative;display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0}
+.stat p {font-size:13px;margin-top:5px}
+.stat strong {margin-top:10px}
 .stat h2 {font-size:15px;letter-spacing:-.01em;font-weight:550;color:var(--muted);padding-right:44px}
 .stat strong,.price {font-size:clamp(28px,2.4vw,36px);line-height:1.2;letter-spacing:-.04em;overflow-wrap:anywhere}
 .tile {position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:12px}
-.stat:nth-child(2) .tile,.tone0,.today {background:#def7ef;color:var(--green)}
+.stat:nth-child(2) .tile,.tone0,.badge {background:#def7ef;color:var(--green)}
 .stat:last-child .tile,.tone1 {background:#e5efff;color:#2860bc}
 .columns {grid-template-columns:minmax(0,1.63fr) minmax(390px,1fr)}
 .panel>.between {padding:23px 24px 20px}
@@ -75,10 +76,12 @@ tbody tr:hover {background:#faf9ff}
 .tone2 {background:#ffead9;color:#a14911}
 .tone3 {background:#ffe5ef;color:#ac285a}
 .tone4 {background:#fff2cb;color:#84600a}
-.monthly,.annual,.today {display:inline-flex;font-size:12px;border-radius:6px;padding:4px 9px;font-weight:600}
+.monthly,.annual,.badge {display:inline-flex;font-size:12px;border-radius:6px;padding:4px 9px;font-weight:600}
 .monthly {background:#f1f3f8;color:#51586d}
 .annual {background:var(--soft);color:#6547cd}
-.today {padding:2px 6px;margin-left:4px}
+.badge {padding:2px 6px}
+.due .badge {margin-left:4px}
+.badge.cancelled {background:#ffe5e5;color:#992532}
 .empty {padding:70px 20px;text-align:center;color:var(--muted)}
 .empty h3 {color:#202239;margin:10px 0 4px}
 .chart {padding:0 24px 24px;min-width:0}
@@ -156,7 +159,7 @@ aside strong {font-size:28px;line-height:1.2;text-align:center;letter-spacing:-.
 @media(max-width:880px){
   header .wrap {flex-wrap:wrap;height:auto;gap:0;padding-top:12px}
   nav {order:3;flex-basis:100%;height:52px;gap:20px}
-  .stats,.columns {gap:12px}
+  .stats,.columns {column-gap:12px}
   .stat h2 {padding:0;font-size:14px}
   .tile {display:none}
   .loginBox {max-width:460px;grid-template-columns:1fr}
@@ -171,11 +174,11 @@ aside strong {font-size:28px;line-height:1.2;text-align:center;letter-spacing:-.
   nav svg {width:15px}
   .heading {align-items:stretch;flex-direction:column;gap:16px;margin-bottom:16px}
   .heading p {font-size:14px}
-  .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .stats {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;margin-bottom:16px}
   .stat {padding:15px;border-radius:13px}
   .stat strong {font-size:23px}
-  .stat:last-child {grid-column:span 2;flex-direction:row;align-items:center;padding-block:12px;justify-content:start}
-  .stat:last-child strong {margin-left:auto}
+  .stat:last-child {grid-column:span 2;grid-row:auto;display:flex;gap:10px;align-items:center;padding-block:12px;margin-top:10px}
+  .stat:last-child strong {margin:0 0 0 auto}
   .stat:last-child .tile {display:grid;position:static}
   .panel>.between {padding:19px 15px}
   .panel h2 {font-size:16px}
@@ -185,7 +188,7 @@ aside strong {font-size:28px;line-height:1.2;text-align:center;letter-spacing:-.
   .list:not(.detailed) .initials {position:absolute;top:50%;left:15px;transform:translateY(-50%)}
   .list:not(.detailed) .service,.list:not(.detailed) .due {padding-left:46px}
   .list:not(.detailed) .due {grid-column:1;grid-row:2;font-size:12px;color:var(--muted)}
-  .amount,.cadence {text-align:right}
+  .amount,.list:not(.detailed) .cadence {text-align:right}
   .list:not(.detailed) .chevron {grid-column:3;grid-row:1/3}
   .chart {padding:0 15px 15px}
   .chart>.between {padding:19px 0 6px}

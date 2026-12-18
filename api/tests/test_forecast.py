@@ -44,6 +44,21 @@ class ForecastTest(unittest.TestCase):
         self.assertEqual(madrid_today(datetime.fromisoformat("2027-01-19T23:01:00Z")), REF)
         self.assertEqual(summary([fee(1, 20), fee(2, 20), fee(4, 19)], REF)["remaining"], 3)
 
+    def test_remaining_includes_today_and_month_end_in_madrid(self):
+        ref = madrid_today(datetime.fromisoformat("2027-01-19T23:01:00Z"))
+        start = date(2027, 1, 1)
+        fees = [
+            fee(100, 19, first=start),             # Ahir
+            fee(200, 20, first=start),             # Avui
+            fee(400, 31, 1, first=start),          # Últim dia del mes
+            fee(800, 1, 2, first=date(2027, 2, 1)),
+        ]
+        data = summary(fees, ref)
+        self.assertEqual(data["remaining"], 600)
+        self.assertEqual(data["months"][0]["monthly"], 200)
+        self.assertEqual(data["months"][0]["yearly"], 400)
+        self.assertEqual(summary(fees, date(2027, 1, 31))["remaining"], 400)
+
     def test_future_start_and_exclusive_end(self):
         sub = fee(123, 1, first=date(2028, 1, 1))
         self.assertEqual(upcoming(sub, REF), sub.first)
